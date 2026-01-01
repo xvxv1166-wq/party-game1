@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>聚會互動王 | 線上團康遊戲</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="toast" class="toast">提示訊息</div>
+    <div id="join-notification"
+        style="position: fixed; top: 15%; left: 50%; transform: translateX(-50%); background: rgba(34, 197, 94, 0.9); color: white; padding: 10px 20px; border-radius: 50px; font-weight: bold; z-index: 2000; opacity: 0; transition: opacity 0.3s; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+        某某 加入了！
+    </div>
+
+    <!-- Music Control -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+    </audio>
+    <button id="btn-music-toggle" class="btn btn-secondary"
+        style="position: fixed; top: 10px; right: 10px; z-index: 1000; width: 40px; height: 40px; padding: 0; border-radius: 50%; opacity: 0.8;">
+        🎵
+    </button>
+
+    <div id="app">
+        <!-- ================= HOME VIEW ================= -->
+        <div id="view-home" class="view">
+            <div class="card text-center">
+                <h1>🎉 聚會互動王</h1>
+                <p>最簡單的線上團康工具<br>無需下載，即開即玩</p>
+
+                <div class="mb-8">
+                    <div class="mb-4">
+                        <input type="text" id="input-home-nickname" placeholder="請輸入你的暱稱" class="text-center"
+                            style="max-width: 200px; padding: 10px; margin-bottom: 10px;">
+                    </div>
+                    <button id="btn-create-mode" class="btn btn-primary mb-4">👑 建立遊戲房間</button>
+                    <button id="btn-join-mode" class="btn btn-secondary">🎮 加入遊戲</button>
+                </div>
+
+                <div id="host-status" class="card hidden" style="background: rgba(0,0,0,0.2);">
+                    <!-- Premium Section Removed -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= JOIN VIEW ================= -->
+        <div id="view-join" class="view hidden">
+            <div class="card">
+                <h2>加入房間</h2>
+                <div class="mb-4">
+                    <label class="block mb-2 text-sm text-muted">房間號碼</label>
+                    <input type="text" id="input-room-id" placeholder="例如：123456" maxlength="6">
+                </div>
+                <div class="mb-8">
+                    <label class="block mb-2 text-sm text-muted">你的暱稱</label>
+                    <input type="text" id="input-nickname" placeholder="大家都怎麼叫你？" maxlength="10">
+                </div>
+                <button id="btn-join-confirm" class="btn btn-primary mb-4">加入</button>
+                <button class="btn btn-secondary btn-back-home">返回</button>
+            </div>
+        </div>
+
+        <!-- ================= LOBBY REMOVE (HOST) ================= -->
+        <!-- ================= LOBBY (HOST) ================= -->
+        <div id="view-host-lobby" class="view hidden">
+            <div class="card">
+                <div class="flex-center" style="justify-content: space-between;">
+                    <h2>🏠 房間大廳</h2>
+                    <span id="host-room-id" class="badge badge-primary" style="font-size: 1.2em;">ID: ------</span>
+                </div>
+                <!-- Share Section -->
+                <div class="mb-4" style="display: flex; gap: 10px;">
+                    <button id="btn-copy-link" class="btn btn-secondary w-full">🔗 複製邀請連結</button>
+                    <button class="btn btn-secondary btn-back-home" style="width: auto;">❌</button>
+                </div>
+
+                <div class="text-center mb-8">
+                    <h1 id="host-player-count" style="font-size: 3rem; margin: 0;">0</h1>
+                    <p>已加入人數 (模擬)</p>
+                    <div id="host-player-list" class="mb-4"
+                        style="max-height: 200px; overflow-y: auto; text-align: left;"></div>
+                </div>
+
+                <!-- Game Settings -->
+                <div class="card" style="background: rgba(0,0,0,0.2);">
+                    <h3>⚙️ 遊戲設定</h3>
+                    <div class="mb-4">
+                        <label class="block mb-2 text-sm text-muted">題目數量</label>
+                        <select id="select-q-count" class="w-full"
+                            style="padding: 10px; border-radius: 8px; background: #333; color: white;">
+                            <option value="5">預設 (5題)</option>
+                            <option value="10">10 題</option>
+                            <option value="20">20 題</option>
+                            <option value="30">30 題</option>
+                        </select>
+                    </div>
+
+                    <!-- Music Setting (Hidden) -->
+                    <div class="mb-4 hidden">
+                        <label class="block mb-2 text-sm text-muted">背景音樂連結 (MP3)</label>
+                        <input type="text" id="input-music-url" placeholder="輸入 MP3 網址 (留空則使用預設)"
+                            value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+                    </div>
+
+                    <!-- Custom Question Editor -->
+                    <!-- Custom Question Editor -->
+                    <div class="mb-4" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                        <h4 class="mb-2">📝 新增自訂題目</h4>
+
+                        <!-- Type Selector -->
+                        <div class="mb-2">
+                            <label class="text-sm text-muted">題型：</label>
+                            <select id="edit-q-type" class="w-full"
+                                style="padding: 8px; border-radius: 8px; background: #333; color: white; margin-bottom: 10px;">
+                                <option value="CHOICE">選擇題 (4選1)</option>
+                                <option value="TF">是非題 (O/X)</option>
+                                <option value="TEXT">問答題 (輸入文字)</option>
+                            </select>
+                        </div>
+
+                        <input type="text" id="edit-q-text" placeholder="輸入題目問題..." class="mb-2">
+                        <input type="file" id="edit-q-img" accept="image/*" class="mb-2"
+                            style="background: transparent; border: none; padding: 0;">
+
+                        <!-- CHOICE INPUTS -->
+                        <div id="editor-type-choice" class="option-grid"
+                            style="grid-template-columns: 1fr 1fr; margin-top: 10px;">
+                            <input type="text" id="edit-opt-0" placeholder="選項 A (此為正解)"
+                                style="border-color: var(--success);">
+                            <input type="text" id="edit-opt-1" placeholder="選項 B">
+                            <input type="text" id="edit-opt-2" placeholder="選項 C">
+                            <input type="text" id="edit-opt-3" placeholder="選項 D">
+                        </div>
+
+                        <!-- TF INPUTS -->
+                        <div id="editor-type-tf" class="hidden" style="margin-top: 10px; display: flex; gap: 10px;">
+                            <label
+                                style="flex: 1; padding: 10px; border: 1px solid #444; border-radius: 8px; text-align: center; cursor: pointer;">
+                                <input type="radio" name="tf-correct" value="0" checked> ⭕️ 正確 (O)
+                            </label>
+                            <label
+                                style="flex: 1; padding: 10px; border: 1px solid #444; border-radius: 8px; text-align: center; cursor: pointer;">
+                                <input type="radio" name="tf-correct" value="1"> ❌ 錯誤 (X)
+                            </label>
+                        </div>
+
+                        <!-- TEXT INPUTS -->
+                        <div id="editor-type-text" class="hidden" style="margin-top: 10px;">
+                            <input type="text" id="edit-text-answer" placeholder="輸入標準答案 (例如：台北)"
+                                style="border-color: var(--success);">
+                            <p class="text-sm text-muted mt-1">* 玩家答案需完全符合 (不分大小寫)</p>
+                        </div>
+
+                        <button id="btn-add-q" class="btn btn-secondary mt-2">➕ 加入題目</button>
+                    </div>
+
+                    <div id="custom-q-list" class="mb-4 text-sm text-muted text-center">
+                        目前自訂 0 題
+                    </div>
+                </div>
+
+                <button id="btn-start-game" class="btn btn-primary mb-4">🚀 開始遊戲</button>
+            </div>
+        </div>
+
+        <!-- ================= PLAY WAIT (PLAYER) ================= -->
+        <div id="view-player-wait" class="view hidden">
+            <div class="card text-center">
+                <h2>⏳ 等待開始</h2>
+                <div class="mb-4 hidden">
+                    <p class="text-muted">目前人數</p>
+                    <h1 id="player-lobby-count" style="font-size: 3rem; margin: 0; color: var(--primary);">0</h1>
+                </div>
+
+                <div id="player-lobby-list"
+                    style="max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                    <!-- Player list items will be injected here -->
+                </div>
+
+                <div class="mb-8">
+                    <p>你的暱稱：<span id="player-my-name" style="font-weight: bold; color: var(--primary);"></span></p>
+                    <p class="text-sm text-muted">房主 <span id="player-room-host">-</span> 正在準備中...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= GAME PLAY (SHARED) ================= -->
+        <div id="view-game" class="view hidden">
+            <div class="card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; position: relative;">
+                    <div>
+                        <span id="game-q-index" class="badge badge-free">Q1 / 5</span>
+                        <span id="game-score" class="badge badge-premium">0 分</span>
+                    </div>
+                    <!-- Live Leaderboard (Mini) -->
+                    <div id="mini-leaderboard" class="card"
+                        style="padding: 10px; min-width: 120px; font-size: 0.8rem; border: 1px solid var(--primary); backdrop-filter: blur(5px); display: none;">
+                        <h5 class="mb-2 text-center"
+                            style="margin:0; border-bottom:1px solid #444; padding-bottom:4px;">即時排名</h5>
+                        <div id="mini-leaderboard-list"></div>
+                    </div>
+                </div>
+
+                <h2 id="game-q-text" style="clear: both; padding-top: 10px;">題目文字載入中...</h2>
+                <div id="game-q-img" class="mb-4 hidden"
+                    style="width: 100%; height: 200px; background: #333; border-radius: 8px; background-size: cover; background-position: center;">
+                </div>
+
+                <div class="timer-bar">
+                    <div id="timer-fill" class="timer-fill" style="width: 100%;"></div>
+                </div>
+
+                <div id="game-options" class="option-grid">
+                    <!-- Options injected by JS -->
+                </div>
+
+                <p id="waiting-others-msg" class="text-center mt-4 hidden" style="color: var(--warning)">等待其他玩家...</p>
+            </div>
+        </div>
+
+        <!-- ================= LEADERBOARD (SHARED) ================= -->
+        <div id="view-leaderboard" class="view hidden">
+            <div class="card">
+                <h2 class="text-center">🏆 排行榜</h2>
+                <div id="leaderboard-list" class="mb-8">
+                    <!-- Ranks -->
+                </div>
+                <button id="btn-next-q" class="btn btn-primary hidden">下一題</button>
+                <p id="player-waiting-host" class="text-center hidden">等待房主下一題...</p>
+            </div>
+        </div>
+
+        <!-- ================= FINAL (SHARED) ================= -->
+        <div id="view-final" class="view hidden">
+            <div class="card text-center">
+                <h1>🎉 遊戲結束</h1>
+                <div id="final-rank-display" class="mb-4"
+                    style="text-align: left; max-height: 300px; overflow-y: auto;">
+                    <!-- Winner info -->
+                </div>
+                <button class="btn btn-primary btn-back-home">返回首頁</button>
+            </div>
+
+        </div>
+
+        <!-- Scripts -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
+        <script src="./js/app.js"></script>
+</body>
+
+</html>
